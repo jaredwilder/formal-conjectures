@@ -41,9 +41,9 @@ def GoodOn (G : SimpleGraph V) (k : ℕ) (S : Set V) (f : Sym2 V → Fin k) : Pr
   ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S, G.Adj a b → G.Adj a c → G.Adj b c →
     ¬ (f s(a, b) = f s(a, c) ∧ f s(a, c) = f s(b, c))
 
+set_option linter.style.haveILetI false
 /-- A fixed finite colour palette admits a triangle-free edge colouring of
 the whole graph if one exists on every finite vertex set. -/
-set_option linter.style.haveILetI false in
 theorem good_of_forall_finite (G : SimpleGraph V) (k : ℕ)
     (h : ∀ S : Finset V, ∃ f : Sym2 V → Fin k, GoodOn G k (S : Set V) f) :
     ∃ f : Sym2 V → Fin k, GoodOn G k Set.univ f := by
