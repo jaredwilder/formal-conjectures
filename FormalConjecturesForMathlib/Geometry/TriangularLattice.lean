@@ -71,8 +71,8 @@ theorem le_f {d N : ℕ} (s : Finset (ℝ^ d)) (hcard : s.card = N)
     rintro _ ⟨t, rfl⟩
     exact hb t
   have key := le_ciSup hbdd s
-  haveI : Nonempty (s.card = N) := ⟨hcard⟩
-  haveI : Nonempty (IsSeparated' 1 (s : Set (ℝ^ d))) := ⟨hsep⟩
+  have : Nonempty (s.card = N) := ⟨hcard⟩
+  have : Nonempty (IsSeparated' 1 (s : Set (ℝ^ d))) := ⟨hsep⟩
   rwa [ciSup_const, ciSup_const] at key
 
 /-! ## Triangular lattice -/
@@ -205,11 +205,12 @@ lemma unitDistNum_image (T : Finset (ℤ × ℤ)) :
   · intro a _ b _ h; exact h
   · intro b hb
     refine ⟨b, ?_, rfl⟩
-    simp only [Finset.mem_filter, qfS] at hb ⊢
-    refine ⟨hb.1, ?_⟩
+    have hbmem : b ∈ T.sym2 := (Finset.mem_filter.mp hb).1
+    have hbq : qfS b = 1 := (Finset.mem_filter.mp hb).2
+    refine Finset.mem_filter.mpr ⟨hbmem, ?_⟩
     induction b using Sym2.ind with | _ x y =>
-    simp only [Sym2.map_mk, Sym2.lift_mk] at hb ⊢
-    exact (dist_P_eq_one_iff x y).mpr hb.2
+      simp only [Sym2.map_mk, Sym2.lift_mk]
+      exact (dist_P_eq_one_iff x y).mpr (by simpa [qfS] using hbq)
 
 /-! ## The hexagonal patch is admissible -/
 
