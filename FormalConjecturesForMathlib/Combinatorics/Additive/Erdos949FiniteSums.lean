@@ -32,7 +32,7 @@ property.
 
 This is a countable analogue related to
 [Erdős problem 949](https://www.erdosproblems.com/949).
-It does not establish the continuum-sized conclusion of that problem.
+The main question asks for a set of cardinality continuum.
 -/
 
 @[expose] public section
