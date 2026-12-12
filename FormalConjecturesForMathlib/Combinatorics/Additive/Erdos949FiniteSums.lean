@@ -248,11 +248,11 @@ theorem erdos949_hindman_full_finite_sums (S : Set ℝ)
     rcases hcmem with h | h | h
     · exfalso
       rw [h, hc1] at hu hv huv
-      simp only [Set.mem_setOf_eq] at hu hv huv
+      simp only [Set.mem_ofPred_eq] at hu hv huv
       exact hS _ hu _ hv (by rwa [hcastadd] at huv)
     · exfalso
       rw [h, hc2] at hu hv huv
-      simp only [Set.mem_setOf_eq] at hu hv huv
+      simp only [Set.mem_ofPred_eq] at hu hv huv
       have huv2 := huv.2
       rw [hcast2] at huv2
       exact hS _ hu.2 _ hv.2 huv2
@@ -292,7 +292,7 @@ theorem erdos949_hindman_full_finite_sums (S : Set ℝ)
     have hpa : p ∈ FS a := FS_iter_tail_sub_FS a (blk a 0).1 hp
     have hpc := hFS hpa
     rw [hc3] at hpc
-    simp only [Set.mem_setOf_eq] at hpc
+    simp only [Set.mem_ofPred_eq] at hpc
     have hval : ((p : ℕ+) : ℕ) = ∑ n ∈ T, n := by
       rw [hpval, hsumT]
     constructor
