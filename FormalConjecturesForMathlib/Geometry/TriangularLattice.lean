@@ -29,7 +29,7 @@ distance exactly one. Coordinates are expressed using the integral quadratic
 form `u² + uv + v²`, allowing the finite unit-distance counts to be checked
 without floating-point evaluation.
 
-The constructions supply lower bounds for the extremal function in
+These configurations supply lower bounds for the extremal function in
 [Erdős problem 1084](https://www.erdosproblems.com/1084), including
 `342 ≤ f₂(127)`. They do not prove the conjectured optimality bound.
 -/
