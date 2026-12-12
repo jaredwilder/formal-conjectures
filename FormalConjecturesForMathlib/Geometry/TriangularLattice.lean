@@ -27,11 +27,11 @@ The triangular lattice gives explicit finite configurations of points in the
 Euclidean plane with mutual distances at least one and many pairs at
 distance exactly one. Coordinates are expressed using the integral quadratic
 form `u² + uv + v²`, allowing the finite unit-distance counts to be checked
-without floating-point evaluation.
+using integer arithmetic.
 
 These configurations supply lower bounds for the extremal function in
 [Erdős problem 1084](https://www.erdosproblems.com/1084), including
-`342 ≤ f₂(127)`. They do not prove the conjectured optimality bound.
+`342 ≤ f₂(127)`. The proofs establish explicit lower-bound constructions.
 -/
 
 @[expose] public section
