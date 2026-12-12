@@ -64,9 +64,9 @@ def Diff (f : V → ι → Bool) (i : ι) : Sym2 V → Prop :=
     Diff f i s(a, b) ↔ f a i ≠ f b i := Iff.rfl
 
 /-- Select a coordinate on which the endpoints differ, when one exists. -/
-open Classical in
-noncomputable def pick [Nonempty ι] (f : V → ι → Bool) (e : Sym2 V) : ι :=
-  if h : ∃ i, Diff f i e then h.choose else Classical.arbitrary ι
+noncomputable def pick [Nonempty ι] (f : V → ι → Bool) (e : Sym2 V) : ι := by
+  classical
+  exact if h : ∃ i, Diff f i e then h.choose else Classical.arbitrary ι
 
 lemma pick_spec [Nonempty ι] (f : V → ι → Bool) {a b : V} (h : f a ≠ f b) :
     f a (pick f s(a, b)) ≠ f b (pick f s(a, b)) := by
