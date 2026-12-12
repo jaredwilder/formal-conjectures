@@ -41,8 +41,6 @@ universe u v
 
 @[expose] public section
 
-open scoped Classical
-
 namespace Erdos595
 
 variable {V : Type u} {ι : Type v}
@@ -66,11 +64,13 @@ def Diff (f : V → ι → Bool) (i : ι) : Sym2 V → Prop :=
     Diff f i s(a, b) ↔ f a i ≠ f b i := Iff.rfl
 
 /-- Select a coordinate on which the endpoints differ, when one exists. -/
+open Classical in
 noncomputable def pick [Nonempty ι] (f : V → ι → Bool) (e : Sym2 V) : ι :=
   if h : ∃ i, Diff f i e then h.choose else Classical.arbitrary ι
 
 lemma pick_spec [Nonempty ι] (f : V → ι → Bool) {a b : V} (h : f a ≠ f b) :
     f a (pick f s(a, b)) ≠ f b (pick f s(a, b)) := by
+  classical
   have hex : ∃ i, Diff f i s(a, b) := by
     obtain ⟨i, hi⟩ := Function.ne_iff.mp h
     exact ⟨i, hi⟩
@@ -167,7 +167,7 @@ suffice to encode each vertex injectively. -/
 theorem vertex_emb_edge_bool (G : SimpleGraph V) (hiso : ∀ v : V, ∃ w, G.Adj v w) :
     Nonempty (V ↪ G.edgeSet × Bool) := by
   classical
-  letI : LinearOrder V := IsWellOrder.linearOrder (WellOrderingRel (α := V))
+  let : LinearOrder V := IsWellOrder.linearOrder (WellOrderingRel (α := V))
   choose w hw using hiso
   refine ⟨⟨fun v => (⟨s(v, w v), by simpa using hw v⟩, decide (v ≤ w v)), ?_⟩⟩
   intro u v huv
