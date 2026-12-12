@@ -43,6 +43,7 @@ def GoodOn (G : SimpleGraph V) (k : ℕ) (S : Set V) (f : Sym2 V → Fin k) : Pr
 
 /-- A fixed finite colour palette admits a triangle-free edge colouring of
 the whole graph if one exists on every finite vertex set. -/
+set_option linter.style.haveILetI false in
 theorem good_of_forall_finite (G : SimpleGraph V) (k : ℕ)
     (h : ∀ S : Finset V, ∃ f : Sym2 V → Fin k, GoodOn G k (S : Set V) f) :
     ∃ f : Sym2 V → Fin k, GoodOn G k Set.univ f := by
@@ -61,6 +62,10 @@ theorem good_of_forall_finite (G : SimpleGraph V) (k : ℕ)
     have hcont : Continuous (fun f : Sym2 V → Fin k =>
         (f s(t.1.1, t.1.2.1), f s(t.1.1, t.1.2.2), f s(t.1.2.1, t.1.2.2))) :=
       (continuous_apply _).prodMk ((continuous_apply _).prodMk (continuous_apply _))
+    have hpreimage : C t = (fun f : Sym2 V → Fin k =>
+        (f s(t.1.1, t.1.2.1), f s(t.1.1, t.1.2.2), f s(t.1.2.1, t.1.2.2))) ⁻¹'
+        {p : Fin k × Fin k × Fin k | ¬ (p.1 = p.2.1 ∧ p.2.1 = p.2.2)} := rfl
+    rw [hpreimage]
     exact (isClosed_discrete _).preimage hcont
   have hne : (⋂ t : T, C t).Nonempty := by
     by_contra hcon
