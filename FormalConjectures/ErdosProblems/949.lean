@@ -112,4 +112,22 @@ theorem erdos_949.variants.sidon :
     have := hS _ hx _ ha _ hy _ hxy (by ring)
     simp_all
 
+
+/--
+**Countable finite-sums variant.** For any sum-free `S ⊆ ℝ`, there is an
+infinite set `A` of positive integers such that every nonempty finite sum
+of distinct elements of `A`, as well as twice that sum, lies outside `S`.
+
+This follows from Hindman's finite-sums theorem. It does not assert that
+`A` has cardinality continuum, as required by the main question.
+-/
+@[category research solved, AMS 5]
+theorem erdos_949.variants.hindman_finite_sums (S : Set ℝ)
+    (hS : ∀ a ∈ S, ∀ b ∈ S, a + b ∉ S) :
+    ∃ A : Set ℕ, A.Infinite ∧ (∀ n ∈ A, 0 < n) ∧
+      ∀ T : Finset ℕ, T.Nonempty → (↑T : Set ℕ) ⊆ A →
+        ((((∑ n ∈ T, n : ℕ)) : ℝ) ∉ S ∧
+          ((2 * (∑ n ∈ T, n : ℕ) : ℕ) : ℝ) ∉ S) := by
+  exact Erdos949HindmanFS.erdos949_hindman_full_finite_sums S hS
+
 end Erdos949
