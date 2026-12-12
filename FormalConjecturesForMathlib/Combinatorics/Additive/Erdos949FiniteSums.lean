@@ -20,7 +20,7 @@ public import Mathlib
 /-!
 # Finite-sums avoidance for sum-free subsets of the real numbers
 
-For every sum-free set `S ⊆ ℝ`, there is an infinite set `A` of positive
+For any sum-free set `S ⊆ ℝ`, there is an infinite set `A` of positive
 natural numbers such that every nonempty finite sum of distinct elements of
 `A`, and twice that sum, lie outside `S`.
 
