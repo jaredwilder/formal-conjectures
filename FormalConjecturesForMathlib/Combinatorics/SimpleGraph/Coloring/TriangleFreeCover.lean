@@ -22,16 +22,21 @@ public import Mathlib.SetTheory.Cardinal.Arithmetic
 public import Mathlib.SetTheory.Ordinal.Basic
 
 /-!
-# Triangle-free edge covers from vertex colourings
+# Triangle-free edge covers and vertex colourings
 
-The binary-coordinate argument behind the continuum barrier for Erdős problem 595.
-For a proper vertex colouring by Boolean sequences indexed by `ι`, colour each
-edge with a coordinate at which its endpoints differ. A monochromatic triangle
-would force three pairwise distinct Boolean values at the same coordinate.
+A proper vertex colouring with values in `ι → Bool` gives a colouring of the edges
+by `ι`: assign each edge a coordinate on which its endpoints differ. No triangle
+can be monochromatic, since `Bool` has only two values.
 
-This gives triangle-free edge covers and necessary cardinality conditions
-for graphs admitting no countable triangle-free edge cover.
+This construction yields cardinal bounds for graphs that cannot be covered by
+a specified number of triangle-free subgraphs. In particular, a graph with no
+countable triangle-free edge cover has more than continuum many vertices; if
+it has no isolated vertices, it also has more than continuum many edges.
+
+These are necessary conditions for a witness to
+[Erdős problem 595](https://www.erdosproblems.com/595), not an existence proof.
 -/
+
 universe u v
 
 @[expose] public section
@@ -42,25 +47,25 @@ namespace Erdos595
 
 variable {V : Type u} {ι : Type v}
 
-/-- A triangle-free edge cover indexed by `ι`:
-a colour for every unordered pair such that no triangle of `G` is monochromatic. -/
+/-- A colouring of unordered vertex pairs by `ι` with no monochromatic
+triangle in `G`. Only the colours of edges of `G` constrain the property. -/
 def IsTriangleFreeCover (G : SimpleGraph V) (c : Sym2 V → ι) : Prop :=
   ∀ a b d : V, G.Adj a b → G.Adj b d → G.Adj a d →
     ¬ (c s(a, b) = c s(b, d) ∧ c s(b, d) = c s(a, d))
 
-/-- A proper vertex colouring by an arbitrary palette. -/
+/-- A vertex colouring in which adjacent vertices receive distinct colours. -/
 def IsProper (G : SimpleGraph V) {C : Type*} (f : V → C) : Prop :=
   ∀ a b : V, G.Adj a b → f a ≠ f b
 
-/-- "The endpoints of this unordered pair differ at coordinate `i`" — symmetric by
-construction, which is what makes the colour a function of the edge. -/
+/-- The two vertices of an unordered pair have different Boolean values at
+coordinate `i`. The definition is symmetric in the endpoints. -/
 def Diff (f : V → ι → Bool) (i : ι) : Sym2 V → Prop :=
   Sym2.lift ⟨fun a b => f a i ≠ f b i, by intro a b; simp [ne_comm]⟩
 
 @[simp] lemma Diff_mk (f : V → ι → Bool) (i : ι) (a b : V) :
     Diff f i s(a, b) ↔ f a i ≠ f b i := Iff.rfl
 
-/-- The edge colour: a coordinate witnessing that the endpoints' codes differ. -/
+/-- Select a coordinate on which the endpoints differ, when one exists. -/
 noncomputable def pick [Nonempty ι] (f : V → ι → Bool) (e : Sym2 V) : ι :=
   if h : ∃ i, Diff f i e then h.choose else Classical.arbitrary ι
 
@@ -73,8 +78,8 @@ lemma pick_spec [Nonempty ι] (f : V → ι → Bool) {a b : V} (h : f a ≠ f b
   rw [hp]
   exact hex.choose_spec
 
-/-- A proper colouring coded by binary `ι`-sequences yields a triangle-free
-edge cover indexed by `ι`. -/
+/-- A proper vertex colouring by `ι → Bool` induces a triangle-free
+edge colouring by `ι`. -/
 theorem cover_of_binaryColouring [Nonempty ι] (G : SimpleGraph V)
     (f : V → ι → Bool) (hf : IsProper G f) :
     IsTriangleFreeCover G (pick f) := by
@@ -88,17 +93,16 @@ theorem cover_of_binaryColouring [Nonempty ι] (G : SimpleGraph V)
   cases f a (pick f s(a, b)) <;> cases f b (pick f s(a, b)) <;>
     cases f d (pick f s(a, b)) <;> simp
 
-/-- If a graph has no `ι`-indexed triangle-free edge cover, its chromatic
-number exceeds `2 ^ #ι`. -/
+/-- If `G` has no triangle-free edge colouring by `ι`, it has no
+proper vertex colouring by `ι → Bool`. -/
 theorem no_binaryColouring_of_no_cover [Nonempty ι] (G : SimpleGraph V)
     (h : ¬ ∃ c : Sym2 V → ι, IsTriangleFreeCover G c) :
     ¬ ∃ f : V → ι → Bool, IsProper G f := by
   rintro ⟨f, hf⟩
   exact h ⟨pick f, cover_of_binaryColouring G f hf⟩
 
-/-- A graph that is not the union of countably many
-triangle-free edge sets admits no proper colouring by any palette that embeds in the
-continuum: its chromatic number exceeds the cardinality of the continuum. -/
+/-- If `G` has no countable triangle-free edge colouring, then no palette
+that embeds into `ℕ → Bool` admits a proper vertex colouring of `G`. -/
 theorem erdos595_witness_above_continuum (G : SimpleGraph V)
     (h : ¬ ∃ c : Sym2 V → ℕ, IsTriangleFreeCover G c) :
     ∀ (C : Type u) (_ : C ↪ (ℕ → Bool)) (f : V → C), ¬ IsProper G f := by
@@ -107,7 +111,8 @@ theorem erdos595_witness_above_continuum (G : SimpleGraph V)
   intro a b hab hcon
   exact hf a b hab (e.injective hcon)
 
-/-- The same hypothesis implies that the vertex set has cardinality greater than the continuum. -/
+/-- If `G` has no countable triangle-free edge colouring, then its
+vertex set does not embed into `ℕ → Bool`. -/
 theorem erdos595_vertices_above_continuum (G : SimpleGraph V)
     (h : ¬ ∃ c : Sym2 V → ℕ, IsTriangleFreeCover G c) :
     IsEmpty (V ↪ (ℕ → Bool)) := by
@@ -117,8 +122,9 @@ theorem erdos595_vertices_above_continuum (G : SimpleGraph V)
 /-! ### Cardinal formulation -/
 
 open Cardinal in
-/-- If `#C ≤ 2 ^ κ` for a nonzero cardinal `κ` and `G` has a proper
-colouring valued in `C`, then `E(G)` is covered by `κ` triangle-free layers. -/
+/-- If a graph has a proper vertex colouring by a palette of cardinality
+at most `2 ^ κ`, for `κ ≠ 0`, it has a triangle-free edge colouring
+indexed by a type of cardinality `κ`. -/
 theorem cover_of_chromatic_le_two_pow {C : Type u} (G : SimpleGraph V) (κ : Cardinal.{u})
     (hκ : κ ≠ 0) (f : V → C) (hf : IsProper G f) (hc : #C ≤ 2 ^ κ) :
     ∃ (ι : Type u) (_ : #ι = κ) (c : Sym2 V → ι), IsTriangleFreeCover G c := by
@@ -134,7 +140,9 @@ theorem cover_of_chromatic_le_two_pow {C : Type u} (G : SimpleGraph V) (κ : Car
     (fun a b hab hcon => hf a b hab (e.injective hcon))
 
 open Cardinal in
-/-- If a graph admits no `κ`-indexed triangle-free edge cover, every proper vertex-colouring palette has cardinality greater than `2 ^ κ`. -/
+/-- If `G` has no triangle-free edge colouring by a type of cardinality
+`κ ≠ 0`, every proper vertex-colouring palette has cardinality greater
+than `2 ^ κ`. -/
 theorem chromatic_gt_two_pow_of_no_cover (G : SimpleGraph V) (κ : Cardinal.{u}) (hκ : κ ≠ 0)
     (h : ∀ (ι : Type u), #ι = κ → ¬ ∃ c : Sym2 V → ι, IsTriangleFreeCover G c)
     {C : Type u} (f : V → C) (hf : IsProper G f) : ¬ #C ≤ 2 ^ κ := by
@@ -144,7 +152,8 @@ theorem chromatic_gt_two_pow_of_no_cover (G : SimpleGraph V) (κ : Cardinal.{u})
 
 /-! ### Edge-cardinality bound -/
 
-/-- `(ℕ → Bool) × Bool` embeds in `ℕ → Bool`: prepend the Boolean at index `0`. -/
+/-- Encode a Boolean and a Boolean sequence as a single Boolean sequence,
+using the first coordinate for the additional bit. -/
 def prependEmb : ((ℕ → Bool) × Bool) ↪ (ℕ → Bool) where
   toFun := fun p n => Nat.casesOn n p.2 (fun k => p.1 k)
   inj' := by
@@ -153,8 +162,8 @@ def prependEmb : ((ℕ → Bool) × Bool) ↪ (ℕ → Bool) where
     have hs : ∀ k, f k = g k := fun k => congrFun h (k + 1)
     simp_all [funext hs]
 
-/-- Every vertex of a graph without isolated vertices is recoverable from a chosen
-incident edge together with one bit. -/
+/-- For a graph without isolated vertices, an incident edge and one bit
+suffice to encode each vertex injectively. -/
 theorem vertex_emb_edge_bool (G : SimpleGraph V) (hiso : ∀ v : V, ∃ w, G.Adj v w) :
     Nonempty (V ↪ G.edgeSet × Bool) := by
   classical
@@ -174,8 +183,8 @@ theorem vertex_emb_edge_bool (G : SimpleGraph V) (hiso : ∀ v : V, ∃ w, G.Adj
     · exact hne (le_antisymm hle (hd.mp hle))
     · exact hne (le_antisymm (hd.mpr hle) hle)
 
-/-- A graph with no isolated vertices that is not a union of countably
-many triangle-free edge sets has more than continuum many edges. -/
+/-- A graph without isolated vertices and without a countable triangle-free
+edge colouring has an edge set that does not embed into `ℕ → Bool`. -/
 theorem erdos595_edges_above_continuum (G : SimpleGraph V)
     (hiso : ∀ v : V, ∃ w, G.Adj v w)
     (h : ¬ ∃ c : Sym2 V → ℕ, IsTriangleFreeCover G c) :
