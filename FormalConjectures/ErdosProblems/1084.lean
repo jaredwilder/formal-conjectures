@@ -82,4 +82,15 @@ theorem erdos_1084.variants.upper_lower_d3 :
       6 * n - c₁ * n ^ (2 / 3 : ℝ) ≤ f 3 n ∧ f 3 n ≤ 6 * n - c₂ * n ^ (2 / 3 : ℝ) := by
   sorry
 
+
+/--
+A hexagonal patch of the triangular lattice has 127 points, pairwise
+separated by distance at least one, and determines 342 pairs at unit
+distance. Hence the extremal count `f 2 127` is at least 342.
+-/
+@[category research solved, AMS 52]
+theorem erdos_1084.variants.triangular_lower_127 : 342 ≤ f 2 127 := by
+  change 342 ≤ Erdos1084Lower.f 2 127
+  exact Erdos1084Lower.lower_127
+
 end Erdos1084
