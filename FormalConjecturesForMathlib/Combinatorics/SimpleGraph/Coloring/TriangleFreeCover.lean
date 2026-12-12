@@ -34,7 +34,7 @@ countable triangle-free edge cover has more than continuum many vertices; if
 it has no isolated vertices, it also has more than continuum many edges.
 
 These are necessary conditions for a witness to
-[Erdős problem 595](https://www.erdosproblems.com/595), not an existence proof.
+[Erdős problem 595](https://www.erdosproblems.com/595).
 -/
 
 universe u v
