@@ -15,6 +15,12 @@ limitations under the License.
 -/
 module
 
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Data.Sym.Sym2
+public import Mathlib.Logic.Embedding.Basic
+public import Mathlib.SetTheory.Cardinal.Arithmetic
+public import Mathlib.SetTheory.Ordinal.Basic
+
 /-!
 # Triangle-free edge covers from vertex colourings
 
@@ -23,18 +29,9 @@ For a proper vertex colouring by Boolean sequences indexed by `ι`, colour each
 edge with a coordinate at which its endpoints differ. A monochromatic triangle
 would force three pairwise distinct Boolean values at the same coordinate.
 
-This produces triangle-free edge covers, cardinal versions of the implication,
-and vertex/edge cardinal obstructions. It does not construct an Erdős 595 witness.
-
-Ported from Jared Wilder's source and standard-axiom compiler receipt:
-`jaredwilder/erdos595-barrier-tower/evidence/lean/Erdos595Continuum.lean`.
+This gives triangle-free edge covers and necessary cardinality conditions
+for graphs admitting no countable triangle-free edge cover.
 -/
-public import Mathlib.Combinatorics.SimpleGraph.Basic
-public import Mathlib.Data.Sym.Sym2
-public import Mathlib.Logic.Embedding.Basic
-public import Mathlib.SetTheory.Cardinal.Arithmetic
-public import Mathlib.SetTheory.Ordinal.Basic
-
 universe u v
 
 @[expose] public section
@@ -45,7 +42,7 @@ namespace Erdos595
 
 variable {V : Type u} {ι : Type v}
 
-/-- Packet T03 formulation of a triangle-free edge cover indexed by `ι`:
+/-- A triangle-free edge cover indexed by `ι`:
 a colour for every unordered pair such that no triangle of `G` is monochromatic. -/
 def IsTriangleFreeCover (G : SimpleGraph V) (c : Sym2 V → ι) : Prop :=
   ∀ a b d : V, G.Adj a b → G.Adj b d → G.Adj a d →
@@ -56,7 +53,7 @@ def IsProper (G : SimpleGraph V) {C : Type*} (f : V → C) : Prop :=
   ∀ a b : V, G.Adj a b → f a ≠ f b
 
 /-- "The endpoints of this unordered pair differ at coordinate `i`" — symmetric by
-construction, which is what makes the colour a function of the EDGE. -/
+construction, which is what makes the colour a function of the edge. -/
 def Diff (f : V → ι → Bool) (i : ι) : Sym2 V → Prop :=
   Sym2.lift ⟨fun a b => f a i ≠ f b i, by intro a b; simp [ne_comm]⟩
 
@@ -76,7 +73,7 @@ lemma pick_spec [Nonempty ι] (f : V → ι → Bool) {a b : V} (h : f a ≠ f b
   rw [hp]
   exact hex.choose_spec
 
-/-- **T10.** A proper colouring coded by binary `ι`-sequences yields a triangle-free
+/-- A proper colouring coded by binary `ι`-sequences yields a triangle-free
 edge cover indexed by `ι`. -/
 theorem cover_of_binaryColouring [Nonempty ι] (G : SimpleGraph V)
     (f : V → ι → Bool) (hf : IsProper G f) :
@@ -91,17 +88,17 @@ theorem cover_of_binaryColouring [Nonempty ι] (G : SimpleGraph V)
   cases f a (pick f s(a, b)) <;> cases f b (pick f s(a, b)) <;>
     cases f d (pick f s(a, b)) <;> simp
 
-/-- **T11.** Contrapositive: no `ι`-indexed triangle-free cover forces the chromatic
-number above `2 ^ #ι`. -/
+/-- If a graph has no `ι`-indexed triangle-free edge cover, its chromatic
+number exceeds `2 ^ #ι`. -/
 theorem no_binaryColouring_of_no_cover [Nonempty ι] (G : SimpleGraph V)
     (h : ¬ ∃ c : Sym2 V → ι, IsTriangleFreeCover G c) :
     ¬ ∃ f : V → ι → Bool, IsProper G f := by
   rintro ⟨f, hf⟩
   exact h ⟨pick f, cover_of_binaryColouring G f hf⟩
 
-/-- **T12 — the continuum barrier.** A graph that is not the union of countably many
+/-- A graph that is not the union of countably many
 triangle-free edge sets admits no proper colouring by any palette that embeds in the
-continuum: `chi(G) > 2 ^ aleph0`. -/
+continuum: its chromatic number exceeds the cardinality of the continuum. -/
 theorem erdos595_witness_above_continuum (G : SimpleGraph V)
     (h : ¬ ∃ c : Sym2 V → ℕ, IsTriangleFreeCover G c) :
     ∀ (C : Type u) (_ : C ↪ (ℕ → Bool)) (f : V → C), ¬ IsProper G f := by
@@ -110,18 +107,17 @@ theorem erdos595_witness_above_continuum (G : SimpleGraph V)
   intro a b hab hcon
   exact hf a b hab (e.injective hcon)
 
-/-- **T12, vertex half.** The same hypothesis forces `#V > 2 ^ aleph0`. -/
+/-- The same hypothesis implies that the vertex set has cardinality greater than the continuum. -/
 theorem erdos595_vertices_above_continuum (G : SimpleGraph V)
     (h : ¬ ∃ c : Sym2 V → ℕ, IsTriangleFreeCover G c) :
     IsEmpty (V ↪ (ℕ → Bool)) := by
   refine ⟨fun e => ?_⟩
   exact erdos595_witness_above_continuum G h V e id (fun a b hab => G.ne_of_adj hab)
 
-
-/-! ### The cardinal form: the index TYPE becomes a CARDINAL. -/
+/-! ### Cardinal formulation -/
 
 open Cardinal in
-/-- **T10, cardinal form.** If `#C ≤ 2 ^ κ` for a nonzero cardinal `κ` and `G` has a proper
+/-- If `#C ≤ 2 ^ κ` for a nonzero cardinal `κ` and `G` has a proper
 colouring valued in `C`, then `E(G)` is covered by `κ` triangle-free layers. -/
 theorem cover_of_chromatic_le_two_pow {C : Type u} (G : SimpleGraph V) (κ : Cardinal.{u})
     (hκ : κ ≠ 0) (f : V → C) (hf : IsProper G f) (hc : #C ≤ 2 ^ κ) :
@@ -138,7 +134,7 @@ theorem cover_of_chromatic_le_two_pow {C : Type u} (G : SimpleGraph V) (κ : Car
     (fun a b hab hcon => hf a b hab (e.injective hcon))
 
 open Cardinal in
-/-- **T11, cardinal form.** No `κ`-indexed triangle-free cover forces `χ(G) > 2 ^ κ`. -/
+/-- If a graph admits no `κ`-indexed triangle-free edge cover, every proper vertex-colouring palette has cardinality greater than `2 ^ κ`. -/
 theorem chromatic_gt_two_pow_of_no_cover (G : SimpleGraph V) (κ : Cardinal.{u}) (hκ : κ ≠ 0)
     (h : ∀ (ι : Type u), #ι = κ → ¬ ∃ c : Sym2 V → ι, IsTriangleFreeCover G c)
     {C : Type u} (f : V → C) (hf : IsProper G f) : ¬ #C ≤ 2 ^ κ := by
@@ -146,7 +142,7 @@ theorem chromatic_gt_two_pow_of_no_cover (G : SimpleGraph V) (κ : Cardinal.{u})
   obtain ⟨ι, hι, c, hcov⟩ := cover_of_chromatic_le_two_pow G κ hκ f hf hc
   exact h ι hι ⟨c, hcov⟩
 
-/-! ### The edge-cardinality clause of packet card T12. -/
+/-! ### Edge-cardinality bound -/
 
 /-- `(ℕ → Bool) × Bool` embeds in `ℕ → Bool`: prepend the Boolean at index `0`. -/
 def prependEmb : ((ℕ → Bool) × Bool) ↪ (ℕ → Bool) where
@@ -178,7 +174,7 @@ theorem vertex_emb_edge_bool (G : SimpleGraph V) (hiso : ∀ v : V, ∃ w, G.Adj
     · exact hne (le_antisymm hle (hd.mp hle))
     · exact hne (le_antisymm (hd.mpr hle) hle)
 
-/-- **T12, edge half.** A graph with no isolated vertices that is not a union of countably
+/-- A graph with no isolated vertices that is not a union of countably
 many triangle-free edge sets has more than continuum many edges. -/
 theorem erdos595_edges_above_continuum (G : SimpleGraph V)
     (hiso : ∀ v : V, ∃ w, G.Adj v w)
@@ -191,10 +187,3 @@ theorem erdos595_edges_above_continuum (G : SimpleGraph V)
 
 end Erdos595
 
-#print axioms Erdos595.cover_of_binaryColouring
-#print axioms Erdos595.no_binaryColouring_of_no_cover
-#print axioms Erdos595.erdos595_witness_above_continuum
-#print axioms Erdos595.erdos595_vertices_above_continuum
-#print axioms Erdos595.cover_of_chromatic_le_two_pow
-#print axioms Erdos595.chromatic_gt_two_pow_of_no_cover
-#print axioms Erdos595.erdos595_edges_above_continuum
